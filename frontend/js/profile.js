@@ -12,10 +12,10 @@ let userPostsData = [];
 
 // Load profile
 const loadProfile = async () => {
-  const token = localStorage.getItem("token");
-  const currentUserId = localStorage.getItem("userId");
+  const token = localStorage.getItem("pet-connect.token");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
 
-  const res = await fetch(`http://localhost:5000/api/users/${userId}`, {
+  const res = await fetch(`${window.demoOrigin}/api/users/${userId}`, {
     headers: {
       Authorization: "Bearer " + token,
     },
@@ -29,7 +29,7 @@ const loadProfile = async () => {
 
   profileDiv.innerHTML = `
     <div class="header-content">
-      <img src="http://localhost:5000/${userPic}" class="profile-avatar" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
+      <img src="${window.demoOrigin}/${userPic}" class="profile-avatar" alt="Profile" style="width: 120px; height: 120px; border-radius: 50%; object-fit: cover;">
       
       <div class="profile-info">
         <div class="name-row">
@@ -55,16 +55,16 @@ const loadProfile = async () => {
 
 // Follow
 window.followUser = async (id) => {
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   if (currentUserId === id) {
     alert("You cannot follow yourself! 🐾");
     return;
   }
 
-  await fetch(`http://localhost:5000/api/users/${id}/follow`, {
+  await fetch(`${window.demoOrigin}/api/users/${id}/follow`, {
     method: "PUT",
     headers: {
-      Authorization: "Bearer " + localStorage.getItem("token"),
+      Authorization: "Bearer " + localStorage.getItem("pet-connect.token"),
     },
   });
 
@@ -103,7 +103,7 @@ const loadUserPosts = async () => {
         .map(
           (p) => `
           <div>
-            <img class="grid-img" onclick="openModal('${p._id}')" src="http://localhost:5000/${p.image}" width="150" style="cursor:pointer;" />
+            <img class="grid-img" onclick="openModal('${p._id}')" src="${window.demoOrigin}/${p.image}" width="150" style="cursor:pointer;" />
           </div>
         `
         )
@@ -159,7 +159,7 @@ window.handlePost = async () => {
   const caption = document.getElementById("caption").value;
   const imageInput = document.getElementById("imageInput");
   
-  const userId = localStorage.getItem("userId");
+  const userId = localStorage.getItem("pet-connect.userId");
   
   if (!caption && !imageInput.files[0]) {
     alert("Please add a caption or an image.");
@@ -186,7 +186,7 @@ window.handlePost = async () => {
 
 window.likePost = async (postId) => {
   await api.likePost(postId);
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   
   try {
     const posts = await api.getPosts();
@@ -235,11 +235,11 @@ window.openModal = (postId) => {
 
   window.currentOpenPostId = postId;
 
-  document.getElementById("modalImage").src = `http://localhost:5000/${post.image}`;
+  document.getElementById("modalImage").src = `${window.demoOrigin}/${post.image}`;
   document.getElementById("modalUsername").textContent = `@${post.user?.username || "user"}`;
   document.getElementById("modalCaptionText").textContent = post.caption || "";
 
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   const isLiked = post.likes && post.likes.includes(currentUserId);
   
   document.getElementById("modalLikesBtn").innerHTML = `${isLiked ? '❤️' : '🤍'} ${post.likes?.length || 0}`;
@@ -258,7 +258,7 @@ window.closeModal = () => {
 };
 
 window.logout = () => {
-  localStorage.clear();
+  Object.keys(localStorage).filter(key => key.startsWith("pet-connect.")).forEach(key => localStorage.removeItem(key));
   window.location.href = "login.html";
 };
 
@@ -268,8 +268,8 @@ window.goToProfile = (id) => {
 
 // Profile Init
 const init = async () => {
-  const token = localStorage.getItem("token");
-  const username = localStorage.getItem("username");
+  const token = localStorage.getItem("pet-connect.token");
+  const username = localStorage.getItem("pet-connect.username");
 
   const authSection = document.getElementById("authSection");
   const userSection = document.getElementById("userSection");
@@ -281,7 +281,7 @@ const init = async () => {
 
     if (usernameDisplay) {
       usernameDisplay.innerText = username.toUpperCase();
-      usernameDisplay.onclick = () => window.goToProfile(localStorage.getItem("userId"));
+      usernameDisplay.onclick = () => window.goToProfile(localStorage.getItem("pet-connect.userId"));
     }
   } else {
     if (authSection) authSection.style.display = "inline";
@@ -294,7 +294,7 @@ const init = async () => {
   // Profile view conditional check to hide "+ Post" on others' profiles
   const urlParams = new URLSearchParams(window.location.search);
   const profileUserId = urlParams.get("id");
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   
   const postButton = document.getElementById("userPostBtn");
 

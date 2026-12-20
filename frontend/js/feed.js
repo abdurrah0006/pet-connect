@@ -4,7 +4,7 @@ export let page = 1;
 let loading = false;
 export let hasMore = true;
 
-const isLoggedIn = !!localStorage.getItem("token");
+const isLoggedIn = !!localStorage.getItem("pet-connect.token");
 
 export const postsContainer = document.getElementById("posts");
 
@@ -26,7 +26,7 @@ export const loadPosts = async () => {
     div.className = "post-card";
 
     const postImgPath = post.image ? post.image.replace(/\\/g, '/') : "";
-    const currentUserId = localStorage.getItem("userId");
+    const currentUserId = localStorage.getItem("pet-connect.userId");
     const isLiked = post.likes && post.likes.includes(currentUserId);
 
     // Dynamic timestamp formatting
@@ -49,7 +49,7 @@ export const loadPosts = async () => {
     div.innerHTML = `
       <div class="post-header">
         <div class="user-info" onclick="goToProfile('${post.user._id}')" style="cursor:pointer;">
-          <img src="http://localhost:5000/${post.user.profilePic || post.user.profilePicDefault || ''}" class="avatar" alt="User">
+          <img src="${window.demoOrigin}/${post.user.profilePic || post.user.profilePicDefault || ''}" class="avatar" alt="User">
           <div>
             <h3 class="username">${post.user.username}</h3>
             <p class="timestamp">${getRelativeTime(post.createdAt)}</p>
@@ -58,7 +58,7 @@ export const loadPosts = async () => {
         <button class="btn-follow" id="follow-btn-${post.user._id}" onclick="followFromFeed('${post.user._id}')">Follow</button>
       </div>
 
-      <img src="http://localhost:5000/${postImgPath}" class="post-img" alt="Post content">
+      <img src="${window.demoOrigin}/${postImgPath}" class="post-img" alt="Post content">
       <p class="post-text">${post.caption}</p>
 
       <div class="post-footer">
@@ -94,11 +94,11 @@ export const loadPosts = async () => {
 // Check following status for persistent synchronisation
 const checkFollowingStatus = async (userId) => {
   try {
-    const token = localStorage.getItem("token");
-    const currentUserId = localStorage.getItem("userId");
+    const token = localStorage.getItem("pet-connect.token");
+    const currentUserId = localStorage.getItem("pet-connect.userId");
     if (!token || !currentUserId || currentUserId === userId) return;
     
-    const res = await fetch(`http://localhost:5000/api/users/${currentUserId}`, {
+    const res = await fetch(`${window.demoOrigin}/api/users/${currentUserId}`, {
       headers: { Authorization: "Bearer " + token }
     });
     if (res.ok) {
@@ -196,7 +196,7 @@ export async function handlePost() {
 // Like post (Live update)
 window.likePost = async (postId) => {
   await api.likePost(postId);
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   
   try {
     const posts = await api.getPosts(page - 1);
@@ -221,7 +221,7 @@ window.addComment = async (postId) => {
 };
 
 window.logout = () => {
-  localStorage.clear();
+  Object.keys(localStorage).filter(key => key.startsWith("pet-connect.")).forEach(key => localStorage.removeItem(key));
   window.location.href = "login.html";
 };
 
@@ -246,7 +246,7 @@ const updateAllFollowButtons = (targetUserId, newStatusText) => {
 };
 
 window.followFromSidebar = async (id) => {
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   if (currentUserId === id) {
     alert("You cannot follow yourself! 🐾");
     return;
@@ -260,7 +260,7 @@ window.followFromSidebar = async (id) => {
 };
 
 window.followFromFeed = async (userId) => {
-  const currentUserId = localStorage.getItem("userId");
+  const currentUserId = localStorage.getItem("pet-connect.userId");
   if (currentUserId === userId) {
     alert("You cannot follow yourself! 🐾");
     return;
@@ -308,7 +308,7 @@ const loadSuggestedUsers = async () => {
     if (!container) return;
     container.innerHTML = "";
 
-    const currentUserId = localStorage.getItem("userId");
+    const currentUserId = localStorage.getItem("pet-connect.userId");
     const filteredUsers = users.filter(u => u._id !== currentUserId);
 
     filteredUsers.forEach((user) => {
@@ -319,7 +319,7 @@ const loadSuggestedUsers = async () => {
 
       div.innerHTML = `
         <div class="user-info-mini" onclick="goToProfile('${user._id}')" style="cursor:pointer;">
-          <img src="http://localhost:5000/${userPic}" class="avatar-sm" alt="${user.name}">
+          <img src="${window.demoOrigin}/${userPic}" class="avatar-sm" alt="${user.name}">
           <span>@${user.username}</span>
         </div>
         <button class="btn-follow" id="feed-sidebar-follow-${user._id}" onclick="followFromSidebar('${user._id}')">Follow</button>
@@ -336,9 +336,9 @@ const loadSuggestedUsers = async () => {
 async function init() {
   console.log("Initialization logic executed.");
   
-  let token = localStorage.getItem("token");
-  let username = localStorage.getItem("username");
-  let userId = localStorage.getItem("userId");
+  let token = localStorage.getItem("pet-connect.token");
+  let username = localStorage.getItem("pet-connect.username");
+  let userId = localStorage.getItem("pet-connect.userId");
 
   const authSection = document.getElementById("authSection");
   const userSection = document.getElementById("userSection");

@@ -7,16 +7,16 @@ window.login = async () => {
   const res = await api.login({ email, password });
 
   if (res.token) {
-    localStorage.setItem("token", res.token);
+    localStorage.setItem("pet-connect.token", res.token);
     
     // Store user data dynamically depending on structure
     const user = res.user || res;
-    localStorage.setItem("username", user.username);
+    localStorage.setItem("pet-connect.username", user.username);
     
     // Check for standard ID formats
     const uId = user._id || user.id || res.id;
     if (uId) {
-      localStorage.setItem("userId", uId);
+      localStorage.setItem("pet-connect.userId", uId);
     }
 
     window.location.href = "feed.html";
@@ -60,7 +60,7 @@ window.login = async () => {
     });
 
     if (res.token) {
-      localStorage.setItem("token", res.token);
+      localStorage.setItem("pet-connect.token", res.token);
       window.location.href = "login.html";
     } else {
       alert(res.message || "Signup failed. Please check your credentials.");

@@ -17,10 +17,11 @@ connectDB();
 const app = express();
 
 // Middleware
-app.use(cors());
-app.use(express.static("../frontend"));
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
+if (process.env.NODE_ENV !== "production") app.use(express.static("../frontend"));
 app.use(express.json());
 
+app.get("/api/health", (_req, res) => res.json({status: "ok"}));
 // Test route
 app.get("/", (req, res) => {
   res.send("API is running...");

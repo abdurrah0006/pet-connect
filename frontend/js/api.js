@@ -1,7 +1,7 @@
-const API_URL = "http://localhost:5000/api";
+const API_URL = window.demoOrigin + "/api";
 
 // Get token
-const getToken = () => localStorage.getItem("token");
+const getToken = () => localStorage.getItem("pet-connect.token");
 
 
 // Common headers

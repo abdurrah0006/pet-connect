@@ -1,188 +1,73 @@
-# 🐾 PetConnect – Social Media for Pets Lovers
+# PetConnect
 
-A full-stack social media platform where users can share posts of their pets, interact with others, and build a pet-loving community.
+PetConnect gives pet owners a place to share photos, discuss posts and follow other owners.
 
----
+Originally developed as part of my CodeAlpha internship.
 
-## ✨ Features
+[Live site](https://abdurrah0006.github.io/pet-connect/) · [Render API health](https://pet-connect-api.onrender.com/api/health) · [Case study](https://abdurrah0006.github.io/#/projects/pet-connect)
 
-### 👤 Authentication
-- User Signup & Login
-- JWT-based authentication
-- Protected API routes
+![PetConnect preview](screenshots/cover.webp)
 
-### 🐶 User Profiles
-- Profile with name + username (@handle) + Bio
-- Default avatar selection
-- Followers & Following system
-- View user posts
+## What it does
 
-### 📸 Posts
-- Upload pet images
-- Add captions
-- View global feed
-- Infinite scroll feed
+Each post links to its author. Profile pages bring together an owner’s posts, avatar and follower relationships.
 
-###  Social Interactions
-- Like / Unlike posts
-- Comment on posts
-- Follow / Unfollow users
+- Owner profiles
+- Photo posts
+- Comments
+- Followers
+- Avatar uploads
 
-### 🧭 Feed System
-- Infinite scrolling feed
-- Real-time updates on like/comment
-- Clean card-based UI
+## Technology
 
-### 👥 Sidebar (Suggestions)
-- Suggested users list
-- Follow directly from feed
-- Profile navigation
+`JavaScript` · `HTML` · `CSS` · `Node.js` · `Express` · `MongoDB` · `Multer`
 
-### 💬 Comments UI
-- Add comments
-- View comments dynamically
-- (Expandable UI ready for slider panel upgrade)
+I used browser modules for the feed and profile screens and Express routes for posts, comments, uploads and account access.
 
-### 🎨 UI Features
-- Modern card layout
-- Clean centered feed
-- Responsive structure
-- Profile navigation
+## Run locally
 
----
+From the repository root, serve the site with Python 3.
 
-## 🛠️ Tech Stack
-
-### Frontend
-- HTML
-- CSS
-- JavaScript (Vanilla)
-
-###  Backend
-- Node.js
-- Express.js
-
-### Database
-- MongoDB
-
-###  Other Tools
-- JWT (Authentication)
-- Multer (Image Uploads)
-
-### Deployment
-- Frontend: Netlify / Vercel
-- Backend: Render
-
----
-
-## 📂 Project Structure
-
-```bash
-pet-connect/
-│
-├── backend/
-│   ├── config/
-│   ├── controllers/
-│   ├── middleware/
-│   ├── models/
-│   ├── routes/
-│   ├── uploads/
-│   └── server.js
-│
-├── frontend/
-│   ├── js/
-│   ├── css/
-│   ├── pages/
-│   └── index.html
-│
-└── README.md
+```sh
+python -m http.server 5500 --directory "frontend"
 ```
 
----
+Open [localhost:5500](http://localhost:5500/) in a browser.
 
-## ⚙️ Environment Variables
+## API setup
 
-Create a `.env` file inside backend:
+In a separate terminal, install the server with Node.js 24 and create a local configuration file.
 
-```bash
-MONGO_URI=mongodb://127.0.0.1:27017/pet-social
-JWT_SECRET=meowmeow_supersecretkey
-PORT=5000
+```sh
+cd "backend"
+npm ci --legacy-peer-deps
+cp .env.example .env
+# Configure the values before starting the API
+npm start
 ```
 
----
+Set MONGO_URI to a development database. Use a unique JWT_SECRET and set CLIENT_URL to your frontend origin. The local frontend expects the API on port 5000.
 
-## 🧪 How to Run Locally
+## Hosting
 
-### 🔧 Backend
-```bash
-cd backend
-npm install
-npm run dev
-```
+GitHub Actions builds the frontend with the public `API_ORIGIN` repository variable set to [https://pet-connect-api.onrender.com](https://pet-connect-api.onrender.com/api/health). Render serves the API from `backend`. The allowed Pages origin is `https://abdurrah0006.github.io`. Server credentials belong in Render environment settings.
 
-### 🌐 Frontend
+Render’s free service sleeps after 15 minutes without traffic. Allow about a minute for the first request. The frontend shows a connection message with a retry option.
 
-Open `index.html` in browser
-(or use Live Server)
+The hosted portfolio demo uses a temporary MongoDB instance. Use fictional data only. Records and local uploads can disappear when the service sleeps, restarts or redeploys. For persistent records configure MONGO_URI and a unique JWT_SECRET, use npm start and provide external storage for uploads. The render.yaml blueprint describes this persistent-database option.
 
----
+## Implementation notes
 
-## 📸 Screenshots
+Moving the API to another host changes where uploaded images live. I resolved media paths against the API origin.
 
-### 🏠 Home Page
-![Home](./image/Home.png)
+I learned to treat the identity of a post, its author and the location of its media as separate concerns.
 
-### 🃏 Feed Page
-![Feed](./image/Feed.png)
+## More screenshots
 
-### 🃏 Authentication SignIn Page
-![SignIn](./image/SignIn.png)
+![PetConnect view 2](screenshots/view-1.webp)
 
-### 🃏 Authentication SignUp Page
-![SignUp](./image/SignUp.png)
+![PetConnect view 3](screenshots/view-2.webp)
 
-### 🛒 Profile Page
-![Profile](./image/Profile.png)
+## Deployment
 
-### 📦 Post Page
-![Post](./image/Post.png)
-
-### 📦 Posting Page
-![Posting](./image/Posting.png)
-
----
-
-## 🔮 Future Improvements
-
-- Cloudinary image upload
-- Real-time notifications
-- Comment slider panel UI
-- Dark mode
-- Mobile responsive design
-- Search users
-- Explore page
-
----
-
-## 🧠 What I Learned
-- Full-stack development (MERN fundamentals)
-- REST API design
-- JWT authentication
-- File uploads with Multer
-- Infinite scroll implementation
-- Frontend-backend integration
-
----
-
-## 📬 Contact
-
-if you like this project or want to collaborate:
-
-- GitHub: https://github.com/abdurrah2511
-
----
-
-## ⭐ Give a Star
-
-If you found this project useful, consider giving it a ⭐
+The Pages workflow publishes from `main`. [View the workflow](.github/workflows/pages.yml).

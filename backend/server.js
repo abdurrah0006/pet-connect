@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
@@ -21,7 +22,13 @@ app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 if (process.env.NODE_ENV !== "production") app.use(express.static("../frontend"));
 app.use(express.json());
 
-app.get("/api/health", (_req, res) => res.json({status: "ok"}));
+app.get("/api/health", (_req, res) => {
+  const storage = process.env.STORAGE_MODE || "persistent";
+  const ready = mongoose.connection.readyState === 1;
+  res.set("Cache-Control", "no-store");
+  if (!ready) return res.status(503).json({ status: "unavailable", storage });
+  res.json({ status: "ok", storage });
+});
 // Test route
 app.get("/", (req, res) => {
   res.send("API is running...");
